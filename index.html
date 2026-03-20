@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="pt-PT" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VisualLina | Global Creative Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=Bricolage+Grotesque:opsz,wght@12..96,200;12..96,800&display=swap" rel="stylesheet">
+    <style>
+        :root { --accent: #a855f7; --bg: #050505; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; }
+
+        /* Ocultar barra de scroll do carrossel */
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg);
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .font-serif-modern {
+            font-family: 'Bricolage Grotesque', sans-serif;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .section-fade {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .section-fade.visible { opacity: 1; transform: translateY(0); }
+
+        /* Estilos do Portefólio e Hover */
+        .portfolio-card:hover img { transform: scale(1.05); }
+        .portfolio-card { transition: all 0.3s ease; }
+        .portfolio-card:hover { border-color: rgba(168, 85, 247, 0.5); }
+
+        /* Estilo Dropdown de Idiomas */
+        .lang-dropdown { position: relative; }
+        .lang-list { 
+            display: none; 
+            position: absolute; 
+            top: 100%; 
+            right: 0; 
+            background: #111; 
+            border: 1px solid #333; 
+            border-radius: 12px; 
+            width: 150px; 
+            padding: 8px; 
+            z-index: 100; 
+            max-height: 300px; 
+            overflow-y: auto; 
+            margin-top: 10px;
+        }
+        .lang-list.show { display: block; }
+
+        /* Estilo Chat Vivi */
+        #chatWindow {
+            display: none;
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 350px;
+            height: 500px;
+            background: #0f0f0f;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            flex-direction: column;
+            z-index: 1000;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: fadeInChat 0.3s ease;
+        }
+
+        @keyframes fadeInChat { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        #chatMessages {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .msg { padding: 10px 15px; border-radius: 15px; font-size: 13px; max-width: 80%; line-height: 1.4; }
+        .msg-vivi { background: #1a1a1a; align-self: flex-start; border-bottom-left-radius: 2px; border: 1px solid #333; }
+        .msg-user { background: #a855f7; color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+
+        /* Botões de Opção do Chat */
+        .chat-option-btn {
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            color: #d8b4fe;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .chat-option-btn:hover {
+            background: rgba(168, 85, 247, 0.3);
+            color: #ffffff;
+        }
+
+        /* Modal Portfolio */
+        #portfolioModal { 
+            display: none; 
+            position: fixed; 
+            inset: 0; 
+            z-index: 9999; 
+            background: rgba(0,0,0,0.9); 
+            backdrop-filter: blur(10px); 
+            align-items: center; 
+            justify-content: center; 
+            padding: 20px; 
+        }
+        #portfolioModal.active { display: flex; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    </style>
+</head>
+<body class="selection:bg-purple-500 selection:text-white">
+
+    <!-- Navbar Integrada -->
+    <nav class="fixed w-full z-50 py-6">
+        <div class="container mx-auto px-6">
+            <div class="glass-card px-6 md:px-8 py-4 flex justify-between items-center rounded-full">
+                <!-- Logotipo -->
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-purple-600 rounded-lg rotate-12 flex items-center justify-center font-bold text-white shadow-lg">V</div>
+                    <span class="text-xl font-extrabold tracking-tighter uppercase hidden sm:block">VisualLina</span>
+                </div>
+                
+                <!-- Links de Navegação (Desktop) -->
+                <div class="hidden lg:flex items-center space-x-8 text-xs font-bold uppercase tracking-widest text-gray-400">
+                    <a href="#sobre" data-i18n="nav_about" class="hover:text-white transition-colors">Sobre</a>
+                    <a href="#servicos" data-i18n="nav_services" class="hover:text-white transition-colors">Serviços</a>
+                    <a href="#portfolio" data-i18n="nav_portfolio" class="hover:text-white transition-colors">Portefólio</a>
+                    <a href="#processo" data-i18n="nav_process" class="hover:text-white transition-colors">Processo</a>
+                    <a href="#faq" data-i18n="nav_faq" class="hover:text-white transition-colors">FAQ</a>
+                </div>
+
+                <!-- Seletor de Idioma e CTA -->
+                <div class="flex items-center space-x-4 md:space-x-6">
+                    <div class="lang-dropdown">
+                        <button onclick="toggleLangMenu(event)" class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest bg-white/5 px-4 py-2 rounded-full border border-white/10 hover:bg-white/10 transition-colors">
+                            <span id="currentLang">PT</span> ▾
+                        </button>
+                        <div class="lang-list space-y-1" id="langOptions">
+                            <!-- Injetado por JS -->
+                        </div>
+                    </div>
+                    
+                    <a href="#contato" data-i18n="nav_contact" class="hidden md:block bg-purple-600 text-white px-6 py-3 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-widest hover:scale-105 transition-all">Orçamento</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Integrado -->
+    <section class="min-h-screen flex items-center pt-20 px-6">
+        <div class="container mx-auto grid lg:grid-cols-2 gap-12 items-center">
+            <div class="section-fade visible">
+                <div data-i18n="hero_tag" class="inline-block px-4 py-1 rounded-full border border-purple-500/30 bg-purple-500/10 text-purple-400 text-[10px] font-bold uppercase tracking-widest mb-6">
+                    Estúdio Criativo e Estratégico
+                </div>
+                <h1 class="text-5xl md:text-7xl lg:text-8xl font-serif-modern font-extrabold leading-[1] mb-8" data-i18n="hero_title">
+                    A sua marca no <span class="italic text-purple-500 underline decoration-zinc-800">próximo nível</span>.
+                </h1>
+                <p class="text-gray-400 text-lg mb-10 max-w-md" data-i18n="hero_desc">
+                    Transformamos negócios comuns em marcas memoráveis através de design estratégico e performance digital à escala global.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <a href="#portfolio" data-i18n="btn_portfolio" class="bg-white text-black px-8 py-4 rounded-full font-bold uppercase text-xs tracking-widest hover:bg-purple-500 hover:text-white transition-all">Ver Portefólio</a>
+                    <button onclick="toggleChat()" data-i18n="btn_chat" class="border border-white/10 px-8 py-4 rounded-full font-bold uppercase text-xs tracking-widest hover:bg-white/5 transition-all">Falar com a Vivi</button>
+                </div>
+            </div>
+            
+            <div class="relative group section-fade visible delay-200 hidden md:block">
+                <div class="absolute -inset-4 bg-purple-500/20 rounded-[4rem] blur-2xl group-hover:bg-purple-500/30 transition-all"></div>
+                <div class="relative rounded-[3rem] overflow-hidden border border-white/10 aspect-square bg-zinc-900 flex items-center justify-center">
+                    <img src="https://images.unsplash.com/photo-1558655146-d09347e92766?q=80&w=800&auto=format&fit=crop" alt="Design Preview" class="w-full h-full object-cover opacity-60">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black to-transparent"></div>
+                    <div class="absolute bottom-10 left-10">
+                        <p class="text-4xl font-serif-modern italic font-bold">Innovation</p>
+                        <p class="text-zinc-500 font-bold uppercase text-[10px] tracking-widest">Global Studio</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sobre a Empresa / Quem Somos -->
+    <section id="sobre" class="py-32 border-t border-white/5">
+        <div class="container mx-auto px-6">
+            <div class="grid lg:grid-cols-2 gap-20 items-center">
+                <!-- Resumo e Texto -->
+                <div class="section-fade">
+                    <p class="text-purple-500 font-bold uppercase text-[10px] tracking-widest mb-2" data-i18n="about_subtitle">Quem Somos</p>
+                    <h2 class="text-4xl md:text-6xl font-serif-modern font-bold mb-8" data-i18n="about_title">Criamos <span class="italic text-zinc-500">experiências</span> inesquecíveis.</h2>
+                    <p class="text-zinc-400 text-sm leading-relaxed mb-10" data-i18n="about_desc">
+                        A VisualLina é um estúdio criativo global focado em elevar marcas através do design estratégico e inovação digital. O nosso objetivo é conectar a essência do seu negócio com resultados reais, combinando uma estética premium com alta performance. Ajudamos empreendedores a dominarem o seu espaço no mercado.
+                    </p>
+                    <div class="flex flex-wrap md:flex-nowrap gap-4">
+                        <div class="glass-card px-6 py-5 rounded-2xl border-white/5 flex-1">
+                            <h4 class="text-3xl font-serif-modern font-bold text-purple-500 mb-1">10+</h4>
+                            <p class="text-[10px] font-bold uppercase tracking-widest text-zinc-500" data-i18n="about_stat1">Países Atendidos</p>
+                        </div>
+                        <div class="glass-card px-6 py-5 rounded-2xl border-white/5 flex-1">
+                            <h4 class="text-3xl font-serif-modern font-bold text-purple-500 mb-1">500+</h4>
+                            <p class="text-[10px] font-bold uppercase tracking-widest text-zinc-500" data-i18n="about_stat2">Projetos Entregues</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Vídeo de Apresentação -->
+                <div class="relative group section-fade delay-200">
+                    <div class="absolute -inset-4 bg-purple-500/20 rounded-[3rem] blur-2xl group-hover:bg-purple-500/30 transition-all"></div>
+                    <div class="relative rounded-[2.5rem] overflow-hidden border border-white/10 aspect-video bg-zinc-900 shadow-2xl">
+                        <!-- Substitua o link do src= abaixo pelo URL do seu vídeo do YouTube ou Vimeo -->
+                        <!-- Dica: adicione ?controls=1&rel=0 no final da URL para um visual mais limpo -->
+                        <iframe class="w-full h-full" src="https://www.youtube.com/embed/LXb3EKWsInQ?controls=1&rel=0&mute=1" title="Vídeo de Apresentação VisualLina" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                    <div class="absolute -bottom-6 -right-6 glass-card px-6 py-3 rounded-full border border-white/10 hidden md:block animate-bounce shadow-2xl z-10">
+                        <p class="text-[10px] font-bold uppercase tracking-widest" data-i18n="about_video_tag">▶ Dê play para nos conhecer</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Serviços -->
+    <section id="servicos" class="py-32 bg-zinc-950">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-20 section-fade">
+                <h2 class="text-4xl md:text-6xl font-serif-modern font-bold mb-4" data-i18n="services_title">Nossas <span class="text-purple-500">Soluções</span></h2>
+                <p class="text-zinc-500 uppercase text-[10px] font-bold tracking-[0.5em]" data-i18n="services_sub">Tudo o que o seu negócio precisa</p>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Card 1 -->
+                <div class="glass-card p-10 rounded-[2.5rem] hover:border-purple-500/50 transition-all group section-fade">
+                    <div class="w-12 h-12 bg-purple-500/10 rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" stroke-width="2"/></svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4" data-i18n="cat_brand">Branding</h3>
+                    <p class="text-zinc-500 text-sm leading-relaxed" data-i18n="serv_1_desc">Criação de logótipos e identidade visual completa que conecta com o seu público.</p>
+                </div>
+                <!-- Card 2 -->
+                <div class="glass-card p-10 rounded-[2.5rem] hover:border-purple-500/50 transition-all group section-fade delay-100">
+                    <div class="w-12 h-12 bg-purple-500/10 rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" stroke-width="2"/></svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4" data-i18n="cat_social">Social Media</h3>
+                    <p class="text-zinc-500 text-sm leading-relaxed" data-i18n="serv_2_desc">Conteúdo estratégico, artes, guiões e gestão de redes sociais para crescer.</p>
+                </div>
+                <!-- Card 3 -->
+                <div class="glass-card p-10 rounded-[2.5rem] hover:border-purple-500/50 transition-all group section-fade delay-200">
+                    <div class="w-12 h-12 bg-purple-500/10 rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9" stroke-width="2"/></svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4" data-i18n="cat_web">Web Design</h3>
+                    <p class="text-zinc-500 text-sm leading-relaxed" data-i18n="serv_3_desc">Landing pages e sites institucionais modernos, rápidos e focados em conversão.</p>
+                </div>
+                <!-- Card 4 -->
+                <div class="glass-card p-10 rounded-[2.5rem] hover:border-purple-500/50 transition-all group section-fade delay-300">
+                    <div class="w-12 h-12 bg-purple-500/10 rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" stroke-width="2"/></svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4" data-i18n="cat_ads">Tráfego Pago</h3>
+                    <p class="text-zinc-500 text-sm leading-relaxed" data-i18n="serv_4_desc">Anúncios no Meta e Google para atrair leads qualificados todos os dias.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portefólio Dinâmico (Carrossel) -->
+    <section id="portfolio" class="py-32">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 section-fade">
+                <div>
+                    <p class="text-purple-500 font-bold uppercase text-[10px] tracking-widest mb-2" data-i18n="nav_portfolio">Portefólio</p>
+                    <h2 class="text-4xl md:text-6xl font-serif-modern font-bold" data-i18n="portfolio_title">Projetos <span class="italic">Recentes</span></h2>
+                </div>
+                <div class="hidden md:block">
+                    <p class="text-zinc-500 text-sm max-w-xs text-right" data-i18n="portfolio_desc">Uma seleção dos nossos trabalhos favoritos que geraram resultados reais e globais.</p>
+                </div>
+            </div>
+
+            <!-- Carrossel -->
+            <div class="relative group section-fade">
+                <!-- Botão Esquerda -->
+                <button onclick="scrollCarousel(-1)" class="absolute -left-5 top-1/2 -translate-y-1/2 z-10 w-14 h-14 bg-zinc-900/90 backdrop-blur border border-white/10 rounded-full items-center justify-center hover:bg-purple-600 hover:scale-110 transition-all hidden md:flex opacity-0 group-hover:opacity-100 shadow-2xl">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                </button>
+                
+                <!-- Wrapper do Carrossel (Injetado por JS) -->
+                <div id="portfolioCarousel" class="flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth hide-scrollbar pb-8 pt-4 px-2 -mx-2">
+                </div>
+
+                <!-- Botão Direita -->
+                <button onclick="scrollCarousel(1)" class="absolute -right-5 top-1/2 -translate-y-1/2 z-10 w-14 h-14 bg-zinc-900/90 backdrop-blur border border-white/10 rounded-full items-center justify-center hover:bg-purple-600 hover:scale-110 transition-all hidden md:flex opacity-0 group-hover:opacity-100 shadow-2xl">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Processo -->
+    <section id="processo" class="py-32 bg-zinc-950">
+        <div class="container mx-auto px-6">
+            <div class="grid lg:grid-cols-2 gap-20 items-center">
+                <div class="section-fade">
+                    <h2 class="text-5xl font-serif-modern font-bold mb-8" data-i18n="process_title">Como criamos <span class="italic text-zinc-500">magia</span>?</h2>
+                    <p class="text-zinc-500 mb-12" data-i18n="process_desc">O nosso processo é estruturado para garantir que cada pixel tenha um propósito comercial.</p>
+                    <div class="space-y-8">
+                        <div class="flex gap-6">
+                            <div class="text-2xl font-serif-modern font-black text-purple-500">01</div>
+                            <div>
+                                <h4 class="font-bold mb-2 uppercase text-sm tracking-widest" data-i18n="process_1_t">Descoberta</h4>
+                                <p class="text-zinc-500 text-sm" data-i18n="process_1_d">Entendemos o seu negócio, público e objetivos através de um briefing detalhado.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-6">
+                            <div class="text-2xl font-serif-modern font-black text-purple-500">02</div>
+                            <div>
+                                <h4 class="font-bold mb-2 uppercase text-sm tracking-widest" data-i18n="process_2_t">Estratégia</h4>
+                                <p class="text-zinc-500 text-sm" data-i18n="process_2_d">Criamos um mapa visual e de conteúdo focado em resultados reais.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-6">
+                            <div class="text-2xl font-serif-modern font-black text-purple-500">03</div>
+                            <div>
+                                <h4 class="font-bold mb-2 uppercase text-sm tracking-widest" data-i18n="process_3_t">Execução</h4>
+                                <p class="text-zinc-500 text-sm" data-i18n="process_3_d">Mãos à obra. Os nossos designers e estrategistas dão vida à marca.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-zinc-900 rounded-[3rem] p-10 md:p-12 flex flex-col justify-center section-fade relative overflow-hidden">
+                    <div class="absolute -right-10 -top-10 w-40 h-40 bg-purple-600/20 blur-3xl rounded-full"></div>
+                    <div class="mb-10 relative z-10">
+                        <p class="text-3xl md:text-4xl font-serif-modern font-bold italic mb-6" data-i18n="testimonial">"A VisualLina mudou completamente como o mercado nos via. Dobramos a nossa faturação."</p>
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-full bg-zinc-800 border border-white/10 flex items-center justify-center font-bold text-gray-500">RM</div>
+                            <div>
+                                <p class="font-bold text-sm">Ricardo Mendes</p>
+                                <p class="text-zinc-500 text-[10px] uppercase tracking-widest">CEO, Urban House</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Traduzível -->
+    <section id="faq" class="py-32">
+        <div class="container mx-auto px-6 max-w-4xl">
+            <div class="text-center mb-16 section-fade">
+                <h2 class="text-4xl font-serif-modern font-bold mb-4 italic" data-i18n="faq_title">Dúvidas Frequentes</h2>
+                <p class="text-zinc-500 text-xs font-bold uppercase tracking-widest" data-i18n="faq_sub">Respostas rápidas para si</p>
+            </div>
+            <div class="space-y-4 section-fade">
+                <details class="glass-card rounded-3xl group overflow-hidden">
+                    <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-sm">
+                        <span data-i18n="faq_1_q">Vocês atendem qualquer tipo de negócio?</span>
+                        <span class="text-purple-500 group-open:rotate-180 transition-transform">▼</span>
+                    </summary>
+                    <div class="p-6 pt-0 text-zinc-500 text-sm leading-relaxed border-t border-white/5" data-i18n="faq_1_a">
+                        Sim! Atendemos desde pequenos empreendedores até empresas maiores. Adaptamos as nossas estratégias de acordo com o seu nicho e objetivo.
+                    </div>
+                </details>
+                <details class="glass-card rounded-3xl group overflow-hidden">
+                    <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-sm">
+                        <span data-i18n="faq_2_q">Como sei qual o serviço que preciso?</span>
+                        <span class="text-purple-500 group-open:rotate-180 transition-transform">▼</span>
+                    </summary>
+                    <div class="p-6 pt-0 text-zinc-500 text-sm leading-relaxed border-t border-white/5" data-i18n="faq_2_a">
+                        Nós ajudamos nisso! Entendemos o seu momento e indicamos as melhores soluções para o seu negócio após uma análise inicial.
+                    </div>
+                </details>
+                <details class="glass-card rounded-3xl group overflow-hidden">
+                    <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-sm">
+                        <span data-i18n="faq_3_q">Posso contratar mais de um serviço junto?</span>
+                        <span class="text-purple-500 group-open:rotate-180 transition-transform">▼</span>
+                    </summary>
+                    <div class="p-6 pt-0 text-zinc-500 text-sm leading-relaxed border-t border-white/5" data-i18n="faq_3_a">
+                        Sim! Inclusive, combinar serviços (como site + redes sociais + vídeos) traz resultados ainda melhores para a autoridade da sua marca.
+                    </div>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer / Contato (Nova Versão) -->
+    <footer id="contato" class="py-32 bg-black border-t border-white/5 relative overflow-hidden">
+        <!-- Elemento de fundo para dar destaque -->
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-64 bg-purple-600/10 blur-[100px] rounded-full pointer-events-none"></div>
+        
+        <div class="container mx-auto px-6 text-center relative z-10">
+            <h2 class="text-5xl md:text-8xl font-serif-modern font-black italic mb-6" data-i18n="footer_title">VAMOS CRIAR?</h2>
+            <p class="text-zinc-400 max-w-xl mx-auto mb-12 text-sm md:text-lg leading-relaxed" data-i18n="footer_subtitle">Transforme a sua visão em realidade. Entre em contacto connosco e vamos começar a construir a próxima grande etapa da sua marca.</p>
+            
+            <div class="flex justify-center mb-20">
+                <a onclick="openWhatsApp()" class="cursor-pointer bg-purple-600 text-white px-10 py-5 rounded-full font-bold uppercase text-xs tracking-widest hover:scale-110 transition-all shadow-xl shadow-purple-600/20" data-i18n="footer_btn">Iniciar Projeto no WhatsApp</a>
+            </div>
+
+            <!-- Versículo Bíblico -->
+            <div class="max-w-2xl mx-auto mb-16 py-8 border-y border-white/5">
+                <p class="text-zinc-500 italic text-sm md:text-base leading-relaxed" data-i18n="verse_text">
+                    "Tudo o que fizerem, façam de todo o coração, como para o Senhor, e não para os homens..."
+                </p>
+                <p class="text-purple-500 text-[10px] font-bold uppercase tracking-widest mt-4" data-i18n="verse_ref">Colossenses 3:23-24</p>
+            </div>
+
+            <div class="flex flex-col md:flex-row justify-between items-center pt-10 text-[10px] text-zinc-600 font-bold tracking-[0.3em] uppercase gap-6">
+                <p>&copy; 2024 VISUALLINA STUDIO</p>
+                <div class="flex gap-6">
+                    <a href="#" class="hover:text-purple-500 transition-colors">Instagram</a>
+                    <a href="#" class="hover:text-purple-500 transition-colors">Behance</a>
+                    <a href="#" class="hover:text-purple-500 transition-colors">LinkedIn</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Botões Flutuantes (WhatsApp e Gatilho do Chat) -->
+    <div class="fixed bottom-8 right-8 flex flex-col gap-4 z-[999]">
+        <!-- Botão WhatsApp -->
+        <a onclick="openWhatsApp()" class="cursor-pointer w-14 h-14 bg-[#25D366] text-white rounded-full flex items-center justify-center shadow-2xl hover:scale-110 transition-all" title="WhatsApp">
+            <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+        </a>
+        <!-- Botão Chat Vivi -->
+        <div onclick="toggleChat()" class="w-14 h-14 bg-white text-black rounded-full flex items-center justify-center shadow-2xl cursor-pointer hover:scale-110 transition-all hover:bg-purple-500 hover:text-white" title="Chat Assistente">
+            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.477 2 12c0 1.821.487 3.53 1.338 5L2 22l5-1.338C8.47 21.513 10.179 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2z"/></svg>
+        </div>
+    </div>
+
+    <!-- Janela Chat Vivi -->
+    <div id="chatWindow">
+        <div class="bg-purple-600 p-5 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-purple-600 font-black">V</div>
+                <div>
+                    <p class="font-bold text-xs uppercase tracking-tighter" data-i18n="bot_name">Vivi - Assistente</p>
+                    <p class="text-[10px] opacity-70" data-i18n="bot_status">Online agora</p>
+                </div>
+            </div>
+            <button onclick="toggleChat()" class="text-white/50 hover:text-white text-lg">✕</button>
+        </div>
+        
+        <div id="chatMessages">
+            <!-- Mensagem Inicial (Gerada e gerida pelo JS agora) -->
+        </div>
+        
+        <div class="p-4 border-t border-white/5 flex gap-2">
+            <input type="text" id="chatInput" data-i18n-placeholder="bot_placeholder" placeholder="Pergunte sobre preços, prazos..." class="bg-white/5 border border-white/10 rounded-full px-4 py-2 text-xs flex-grow focus:outline-none focus:border-purple-500 transition-colors">
+            <button onclick="sendMessage()" class="bg-purple-600 px-4 rounded-full text-xs font-bold uppercase hover:bg-purple-500 transition-colors" data-i18n="bot_send">Enviar</button>
+        </div>
+    </div>
+
+    <!-- Modal do Portefólio -->
+    <div id="portfolioModal" onclick="closeModal()">
+        <div class="glass-card max-w-5xl w-full rounded-[3rem] overflow-hidden flex flex-col md:flex-row shadow-2xl" onclick="event.stopPropagation()">
+            <div class="w-full md:w-2/3 bg-zinc-900 aspect-video md:aspect-auto">
+                <img id="modalImg" src="" alt="Trabalho em Destaque" class="w-full h-full object-cover">
+            </div>
+            <div class="p-10 md:p-12 w-full md:w-1/3 flex flex-col justify-center bg-zinc-950">
+                <h3 id="modalTitle" class="text-4xl font-serif-modern font-bold mb-4">Título</h3>
+                <p id="modalCategory" class="text-purple-500 font-bold uppercase text-[10px] tracking-widest mb-6">Categoria</p>
+                <p id="modalDesc" class="text-zinc-400 text-sm leading-relaxed mb-10">Descrição detalhada do projeto.</p>
+                <button onclick="closeModal()" class="w-full border border-white/10 py-4 rounded-full text-[10px] font-bold uppercase tracking-widest hover:bg-white/5 hover:border-purple-500 transition-all" data-i18n="modal_close">Fechar Janela</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. DADOS DE TRADUÇÃO (Multilingue 100% Completo)
+        // ==========================================
+        const i18n = {
+            pt: { 
+                nav_about: "Sobre", nav_services: "Serviços", nav_portfolio: "Portefólio", nav_process: "Processo", nav_faq: "FAQ", nav_contact: "Orçamento", 
+                hero_tag: "Estúdio Criativo e Estratégico", hero_title: "A sua marca no próximo nível.", hero_desc: "Transformamos negócios comuns em marcas memoráveis através de design estratégico e performance digital à escala global.", 
+                btn_portfolio: "Ver Portefólio", btn_chat: "Falar com a Vivi",
+                about_subtitle: "Quem Somos", about_title: "Criamos <span class='italic text-zinc-500'>experiências</span> inesquecíveis.", about_desc: "A VisualLina é um estúdio criativo global focado em elevar marcas através do design estratégico e inovação digital. O nosso objetivo é conectar a essência do seu negócio com resultados reais, combinando uma estética premium com alta performance. Ajudamos empreendedores a dominarem o seu espaço no mercado.", about_stat1: "Países Atendidos", about_stat2: "Projetos Entregues", about_video_tag: "▶ Dê play para nos conhecer",
+                services_title: "Nossas Soluções", services_sub: "Tudo o que o seu negócio precisa",
+                cat_brand: "Branding", cat_web: "Web Design", cat_social: "Social Media", cat_ads: "Tráfego Pago",
+                serv_1_desc: "Criação de logótipos e identidade visual completa que conecta com o seu público.", serv_2_desc: "Conteúdo estratégico, artes, guiões e gestão de redes sociais para crescer.", serv_3_desc: "Landing pages e sites institucionais modernos, rápidos e focados em conversão.", serv_4_desc: "Anúncios no Meta e Google para atrair leads qualificados todos os dias.",
+                portfolio_title: "Casos de Sucesso", portfolio_desc: "Uma seleção dos nossos trabalhos favoritos que geraram resultados reais e globais.",
+                process_title: "Como criamos magia?", process_desc: "O nosso processo é estruturado para garantir que cada pixel tenha um propósito comercial.",
+                process_1_t: "Descoberta", process_1_d: "Entendemos o seu negócio, público e objetivos através de um briefing detalhado.", process_2_t: "Estratégia", process_2_d: "Criamos um mapa visual e de conteúdo focado em resultados reais.", process_3_t: "Execução", process_3_d: "Mãos à obra. Os nossos designers e estrategistas dão vida à marca.",
+                testimonial: "\"A VisualLina mudou completamente como o mercado nos via. Dobramos a nossa faturação.\"",
+                faq_title: "Dúvidas Frequentes", faq_sub: "Respostas rápidas para si",
+                faq_1_q: "Vocês atendem qualquer tipo de negócio?", faq_1_a: "Sim! Atendemos desde pequenos empreendedores até empresas maiores. Adaptamos as nossas estratégias de acordo com o seu nicho e objetivo.",
+                faq_2_q: "Como sei qual o serviço que preciso?", faq_2_a: "Nós ajudamos nisso! Entendemos o seu momento e indicamos as melhores soluções para o seu negócio após uma análise inicial.",
+                faq_3_q: "Posso contratar mais de um serviço junto?", faq_3_a: "Sim! Inclusive, combinar serviços (como site + redes sociais + vídeos) traz resultados ainda melhores para a autoridade da sua marca.",
+                footer_title: "VAMOS CRIAR?", footer_subtitle: "Transforme a sua visão em realidade. Entre em contacto connosco e vamos começar a construir a próxima grande etapa da sua marca.", footer_btn: "Iniciar Projeto no WhatsApp",
+                verse_text: "\"Tudo o que fizerem, façam de todo o coração, como para o Senhor, e não para os homens...\"", verse_ref: "Colossenses 3:23-24",
+                bot_name: "Vivi - Assistente", bot_status: "Online agora", bot_initial: "Olá! Sou a Vivi. Vi que está a explorar o nosso site! Como posso ajudar hoje?", bot_placeholder: "Escreva aqui...", bot_send: "Enviar", bot_typing: "A escrever...", bot_fallback: "Hum, não percebi. Pode perguntar sobre serviços, logótipos, vídeos ou preços!",
+                work_desc: "Uma abordagem minimalista focada em conversão e experiência de utilizador premium.", modal_close: "Fechar Janela",
+                whatsapp_msg: "Olá. Tudo bem? Vim pelo site da Agência Visuallina e tenho interesse nos serviços. Poderia me passar mais informações, por favor?",
+                bot_opt_services: "Conhecer os Serviços", bot_opt_prices: "Preços e Orçamentos", bot_opt_contact: "Falar com Humano", bot_help: "Olá! Como posso ajudar? Escolha uma das opções abaixo:",
+                bot_ans_services: "Oferecemos soluções completas: Branding (Logótipos), Web Design (Sites e Landing Pages), Social Media (Redes Sociais) e Tráfego Pago (Anúncios no Google e Meta).",
+                bot_ans_contact: "Para falar com a nossa equipa, clique no botão verde do WhatsApp que flutua aqui no ecrã!"
+            },
+            en: { 
+                nav_about: "About Us", nav_services: "Services", nav_portfolio: "Portfolio", nav_process: "Process", nav_faq: "FAQ", nav_contact: "Inquiry", 
+                hero_tag: "Creative Strategic Agency", hero_title: "Your brand at the next level.", hero_desc: "Elevating brands to global standards through refined aesthetics and high-performance strategy.", 
+                btn_portfolio: "View Works", btn_chat: "Talk to Vivi",
+                about_subtitle: "Who We Are", about_title: "We create unforgettable <span class='italic text-zinc-500'>experiences</span>.", about_desc: "VisualLina is a global creative studio focused on elevating brands through strategic design and digital innovation. Our goal is to connect the essence of your business with real results, combining premium aesthetics with high performance. We help entrepreneurs dominate their space in the market.", about_stat1: "Countries Served", about_stat2: "Projects Delivered", about_video_tag: "▶ Press play to meet us",
+                services_title: "Our Solutions", services_sub: "Everything your business needs",
+                cat_brand: "Branding", cat_web: "Web Design", cat_social: "Social Media", cat_ads: "Paid Ads",
+                serv_1_desc: "Creation of logos and complete visual identity that connects with your audience.", serv_2_desc: "Strategic content, arts, scripts, and social media management to grow.", serv_3_desc: "Modern, fast institutional websites and landing pages focused on conversion.", serv_4_desc: "Meta and Google ads to attract qualified leads every day.",
+                portfolio_title: "Success Cases", portfolio_desc: "A selection of our favorite works that generated real global results.",
+                process_title: "How we create magic?", process_desc: "Our process is structured to ensure every pixel has a commercial purpose.",
+                process_1_t: "Discovery", process_1_d: "We understand your business, audience, and goals through a detailed briefing.", process_2_t: "Strategy", process_2_d: "We create a visual and content map focused on real results.", process_3_t: "Execution", process_3_d: "Hands-on. Our designers and strategists bring the brand to life.",
+                testimonial: "\"VisualLina completely changed how the market saw us. We doubled our revenue.\"",
+                faq_title: "Frequently Asked Questions", faq_sub: "Quick answers for you",
+                faq_1_q: "Do you serve any type of business?", faq_1_a: "Yes! We serve everyone from small entrepreneurs to larger companies. We adapt our strategies according to your niche and goals.",
+                faq_2_q: "How do I know which service I need?", faq_2_a: "We help with that! We understand your current situation and suggest the best solutions for your business after an initial analysis.",
+                faq_3_q: "Can I hire more than one service together?", faq_3_a: "Yes! In fact, combining services (like website + social media + videos) brings even better results for your brand authority.",
+                footer_title: "LET'S CREATE?", footer_subtitle: "Turn your vision into reality. Get in touch with us and let's start building the next big step for your brand.", footer_btn: "Start Project on WhatsApp",
+                verse_text: "\"Whatever you do, work at it with all your heart, as working for the Lord, not for human masters...\"", verse_ref: "Colossians 3:23-24",
+                bot_name: "Vivi - Assistant", bot_status: "Online now", bot_initial: "Hi! I'm Vivi. I see you're exploring our site! How can I help today?", bot_placeholder: "Type here...", bot_send: "Send", bot_typing: "Typing...", bot_fallback: "Hmm, I didn't get that. You can ask about services, logos, videos, or prices!",
+                work_desc: "A minimalist approach focused on conversion and premium user experience.", modal_close: "Close Window",
+                whatsapp_msg: "Hello. How are you? I came from the Visuallina Agency website and I am interested in your services. Could you give me more information, please?",
+                bot_opt_services: "Our Services", bot_opt_prices: "Prices & Quotes", bot_opt_contact: "Talk to a Human", bot_help: "Hello! How can I help you? Choose one of the options below:",
+                bot_ans_services: "We offer complete solutions: Branding (Logos), Web Design (Websites), Social Media, and Paid Ads (Google & Meta).",
+                bot_ans_contact: "To talk to our team, please click the green WhatsApp button floating on the screen!"
+            },
+            es: { 
+                nav_about: "Nosotros", nav_services: "Servicios", nav_portfolio: "Portafolio", nav_process: "Proceso", nav_faq: "FAQ", nav_contact: "Presupuesto", 
+                hero_tag: "Agencia Creativa Estratégica", hero_title: "Tu marca al siguiente nivel.", hero_desc: "Elevando marcas a estándares globales mediante estética refinada y estrategia de alto rendimiento.", 
+                btn_portfolio: "Ver Proyectos", btn_chat: "Hablar con Vivi",
+                about_subtitle: "Quiénes Somos", about_title: "Creamos <span class='italic text-zinc-500'>experiencias</span> inolvidables.", about_desc: "VisualLina es un estudio creativo global enfocado en elevar marcas a través del diseño estratégico y la innovación digital. Nuestro objetivo es conectar la esencia de su negocio con resultados reales, combinando una estética premium con alto rendimiento. Ayudamos a los emprendedores a dominar su espacio en el mercado.", about_stat1: "Países Atendidos", about_stat2: "Proyectos Entregados", about_video_tag: "▶ Dale play para conocernos",
+                services_title: "Nuestras Soluciones", services_sub: "Todo lo que tu negocio necesita",
+                cat_brand: "Branding", cat_web: "Diseño Web", cat_social: "Redes Sociales", cat_ads: "Tráfico Pago",
+                serv_1_desc: "Creación de logotipos e identidad visual completa que conecta con tu público.", serv_2_desc: "Contenido estratégico, artes, guiones y gestión de redes sociales.", serv_3_desc: "Landing pages y sitios modernos enfocados en conversión.", serv_4_desc: "Anuncios en Meta y Google para atraer leads cualificados.",
+                portfolio_title: "Casos de Éxito", portfolio_desc: "Una selección de nuestros trabajos favoritos con resultados reales.",
+                process_title: "¿Cómo creamos magia?", process_desc: "Nuestro proceso está estructurado para que cada píxel tenga un propósito.",
+                process_1_t: "Descubrimiento", process_1_d: "Entendemos tu negocio a través de un briefing detallado.", process_2_t: "Estrategia", process_2_d: "Creamos un mapa visual enfocado en resultados.", process_3_t: "Ejecución", process_3_d: "Nuestros diseñadores dan vida a la marca.",
+                testimonial: "\"VisualLina cambió completamente cómo nos veía el mercado. Duplicamos las ventas.\"",
+                faq_title: "Preguntas Frecuentes", faq_sub: "Respuestas rápidas para ti",
+                faq_1_q: "¿Atienden cualquier tipo de negocio?", faq_1_a: "¡Sí! Atendemos desde pequeños emprendedores hasta grandes empresas. Adaptamos la estrategia a tu nicho.",
+                faq_2_q: "¿Cómo sé qué servicio necesito?", faq_2_a: "¡Te ayudamos! Entendemos tu momento e indicamos la mejor solución tras un análisis.",
+                faq_3_q: "¿Puedo contratar varios servicios juntos?", faq_3_a: "¡Sí! Combinar servicios (sitio + redes) trae mejores resultados para tu autoridad.",
+                footer_title: "¿VAMOS A CREAR?", footer_subtitle: "Transforma tu visión en realidad. Ponte en contacto con nosotros y empecemos a construir la próxima gran etapa de tu marca.", footer_btn: "Iniciar Proyecto en WhatsApp",
+                verse_text: "\"Y todo lo que hagáis, hacedlo de corazón, como para el Señor y no para los hombres...\"", verse_ref: "Colosenses 3:23-24",
+                bot_name: "Vivi - Asistente", bot_status: "En línea", bot_initial: "¡Hola! Soy Vivi. ¿Cómo te puedo ayudar hoy con nuestro sitio?", bot_placeholder: "Escribe aquí...", bot_send: "Enviar", bot_typing: "Escribiendo...", bot_fallback: "Mmm, no entendí. ¡Pregunta sobre servicios, logos o precios!",
+                work_desc: "Un enfoque minimalista centrado en la conversión y la experiencia de usuario premium.", modal_close: "Cerrar",
+                whatsapp_msg: "Hola. ¿Qué tal? Vengo de la página web de la Agencia Visuallina y estoy interesado en sus servicios. ¿Podría darme más información, por favor?",
+                bot_opt_services: "Nuestros Servicios", bot_opt_prices: "Precios y Presupuestos", bot_opt_contact: "Hablar con un Humano", bot_help: "¡Hola! ¿Cómo puedo ayudarte? Elige una opción abajo:",
+                bot_ans_services: "Ofrecemos soluciones completas: Branding (Logos), Diseño Web, Redes Sociales y Tráfico Pago (Meta y Google).",
+                bot_ans_contact: "¡Para hablar con nuestro equipo, haz clic en el botón verde de WhatsApp que flota en la pantalla!"
+            },
+            fr: { 
+                nav_about: "À propos", nav_services: "Services", nav_portfolio: "Portefeuille", nav_process: "Processus", nav_faq: "FAQ", nav_contact: "Devis", 
+                hero_tag: "Agence Stratégique Créative", hero_title: "Votre marque au niveau supérieur.", hero_desc: "Élever les marques aux standards mondiaux grâce à une esthétique raffinée et une stratégie performante.", 
+                btn_portfolio: "Voir Projets", btn_chat: "Parler à Vivi",
+                about_subtitle: "Qui Nous Sommes", about_title: "Nous créons des <span class='italic text-zinc-500'>expériences</span> inoubliables.", about_desc: "VisualLina est un studio créatif mondial axé sur l'élévation des marques à travers le design stratégique et l'innovation numérique. Notre objectif est de relier l'essence de votre entreprise à de vrais résultats, en combinant une esthétique premium avec des performances élevées.", about_stat1: "Pays Desservis", about_stat2: "Projets Livrés", about_video_tag: "▶ Cliquez pour nous découvrir",
+                services_title: "Nos Solutions", services_sub: "Tout ce dont votre entreprise a besoin",
+                cat_brand: "Branding", cat_web: "Web Design", cat_social: "Médias Sociaux", cat_ads: "Publicité",
+                serv_1_desc: "Création de logos et identité visuelle complète.", serv_2_desc: "Contenu stratégique et gestion des réseaux sociaux.", serv_3_desc: "Sites institutionnels modernes axés sur la conversion.", serv_4_desc: "Annonces Meta et Google pour attirer des leads qualifiés.",
+                portfolio_title: "Cas de Succès", portfolio_desc: "Une sélection de nos travaux favoris avec des résultats réels.",
+                process_title: "Comment créons-nous la magie ?", process_desc: "Notre processus garantit que chaque pixel a un but commercial.",
+                process_1_t: "Découverte", process_1_d: "Nous comprenons votre entreprise via un briefing.", process_2_t: "Stratégie", process_2_d: "Nous créons une carte visuelle axée sur les résultats.", process_3_t: "Exécution", process_3_d: "Nos designers donnent vie à la marque.",
+                testimonial: "\"VisualLina a complètement changé notre image. Nous avons doublé notre CA.\"",
+                faq_title: "Questions Fréquentes", faq_sub: "Des réponses rapides",
+                faq_1_q: "Travaillez-vous avec tout type d'entreprise ?", faq_1_a: "Oui ! Des petits entrepreneurs aux grandes entreprises. Nous nous adaptons à votre niche.",
+                faq_2_q: "Comment savoir de quel service j'ai besoin ?", faq_2_a: "Nous vous aidons ! Nous analysons votre situation et proposons la meilleure solution.",
+                faq_3_q: "Puis-je engager plusieurs services ensemble ?", faq_3_a: "Oui ! Combiner des services (site + réseaux sociaux) donne de bien meilleurs résultats.",
+                footer_title: "ALLONS CRÉER ?", footer_subtitle: "Transformez votre vision en réalité. Contactez-nous et commençons à construire la prochaine grande étape de votre marque.", footer_btn: "Démarrer le Projet sur WhatsApp",
+                verse_text: "\"Tout ce que vous faites, faites-le de bon cœur, comme pour le Seigneur et non pour des hommes...\"", verse_ref: "Colossiens 3:23-24",
+                bot_name: "Vivi - Assistante", bot_status: "En ligne", bot_initial: "Bonjour ! Je suis Vivi. Comment puis-je vous aider aujourd'hui ?", bot_placeholder: "Écrivez ici...", bot_send: "Envoyer", bot_typing: "En train d'écrire...", bot_fallback: "Hmm, je n'ai pas compris. Demandez sur les services ou les prix !",
+                work_desc: "Une approche minimaliste axée sur la conversion et l'expérience utilisateur premium.", modal_close: "Fermer",
+                whatsapp_msg: "Bonjour. Comment allez-vous ? Je viens du site de l'Agence Visuallina et je suis intéressé par vos services. Pourriez-vous me donner plus d'informations, s'il vous plaît ?",
+                bot_opt_services: "Nos Services", bot_opt_prices: "Prix et Devis", bot_opt_contact: "Parler à un Humain", bot_help: "Bonjour ! Comment puis-je vous aider ? Choisissez une option ci-dessous :",
+                bot_ans_services: "Nous offrons des solutions complètes : Branding, Web Design, Médias Sociaux et Publicité Payante.",
+                bot_ans_contact: "Pour parler à notre équipe, cliquez sur le bouton vert WhatsApp flottant sur l'écran !"
+            },
+            de: {
+                nav_about: "Über uns", nav_services: "Dienstleistungen", nav_portfolio: "Portfolio", nav_process: "Prozess", nav_faq: "FAQ", nav_contact: "Anfrage", 
+                hero_tag: "Kreative Strategieagentur", hero_title: "Ihre Marke auf dem nächsten Level.", hero_desc: "Marken auf globale Standards heben durch raffinierte Ästhetik und Hochleistungsstrategie.", 
+                btn_portfolio: "Projekte sehen", btn_chat: "Mit Vivi sprechen",
+                about_subtitle: "Wer Wir Sind", about_title: "Wir schaffen unvergessliche <span class='italic text-zinc-500'>Erlebnisse</span>.", about_desc: "VisualLina ist ein globales Kreativstudio, das sich darauf konzentriert, Marken durch strategisches Design und digitale Innovation zu stärken. Unser Ziel ist es, die Essenz Ihres Unternehmens mit echten Ergebnissen zu verbinden, indem wir Premium-Ästhetik mit hoher Leistung kombinieren.", about_stat1: "Bediente Länder", about_stat2: "Abgeschlossene Projekte", about_video_tag: "▶ Klicken, um uns kennenzulernen",
+                services_title: "Unsere Lösungen", services_sub: "Alles, was Ihr Unternehmen braucht",
+                cat_brand: "Branding", cat_web: "Webdesign", cat_social: "Social Media", cat_ads: "Bezahlte Werbung",
+                serv_1_desc: "Erstellung von Logos und visueller Identität.", serv_2_desc: "Strategische Inhalte und Social-Media-Management.", serv_3_desc: "Moderne, schnelle Websites mit Fokus auf Konversion.", serv_4_desc: "Meta- und Google-Anzeigen für qualifizierte Leads.",
+                portfolio_title: "Erfolgsfälle", portfolio_desc: "Eine Auswahl unserer besten Arbeiten mit echten Ergebnissen.",
+                process_title: "Wie erschaffen wir Magie?", process_desc: "Unser Prozess stellt sicher, dass jedes Pixel einen Zweck hat.",
+                process_1_t: "Entdeckung", process_1_d: "Wir verstehen Ihr Unternehmen durch ein Briefing.", process_2_t: "Strategie", process_2_d: "Wir erstellen eine visuelle Karte mit Fokus auf Ergebnisse.", process_3_t: "Ausführung", process_3_d: "Unsere Designer erwecken die Marke zum Leben.",
+                testimonial: "\"VisualLina hat unser Image komplett verändert. Wir haben den Umsatz verdoppelt.\"",
+                faq_title: "Häufig Gestellte Fragen", faq_sub: "Schnelle Antworten für Sie",
+                faq_1_q: "Bedienen Sie jede Art von Unternehmen?", faq_1_a: "Ja! Von Kleinunternehmern bis hin zu großen Firmen.",
+                faq_2_q: "Woher weiß ich, welchen Service ich brauche?", faq_2_a: "Wir helfen Ihnen! Nach einer Analyse schlagen wir die beste Lösung vor.",
+                faq_3_q: "Kann ich mehrere Dienstleistungen zusammen buchen?", faq_3_a: "Ja! Die Kombination von Diensten bringt noch bessere Ergebnisse.",
+                footer_title: "LASS UNS KREIEREN?", footer_subtitle: "Verwandeln Sie Ihre Vision in Realität. Kontaktieren Sie uns und lassen Sie uns den nächsten großen Schritt für Ihre Marke aufbauen.", footer_btn: "Projekt auf WhatsApp Starten",
+                verse_text: "\"Alles, was ihr tut, das tut von Herzen als dem Herrn und nicht den Menschen...\"", verse_ref: "Kolosser 3:23-24",
+                bot_name: "Vivi - Assistentin", bot_status: "Jetzt online", bot_initial: "Hallo! Ich bin Vivi. Wie kann ich Ihnen heute helfen?", bot_placeholder: "Hier tippen...", bot_send: "Senden", bot_typing: "Tippt...", bot_fallback: "Hmm, das habe ich nicht verstanden. Fragen Sie nach Dienstleistungen oder Preisen!",
+                work_desc: "Ein minimalistischer Ansatz, fokussiert auf Konversion und Premium-Nutzererfahrung.", modal_close: "Fenster schließen",
+                whatsapp_msg: "Hallo. Wie geht es Ihnen? Ich komme von der Website der Agentur Visuallina und interessiere mich für Ihre Dienstleistungen. Könnten Sie mir bitte weitere Informationen geben?",
+                bot_opt_services: "Unsere Dienstleistungen", bot_opt_prices: "Preise & Angebote", bot_opt_contact: "Mit einem Menschen sprechen", bot_help: "Hallo! Wie kann ich helfen? Wählen Sie eine Option:",
+                bot_ans_services: "Wir bieten komplette Lösungen: Branding, Webdesign, Social Media und bezahlte Anzeigen.",
+                bot_ans_contact: "Um mit unserem Team zu sprechen, klicken Sie bitte auf die grüne WhatsApp-Schaltfläche auf dem Bildschirm!"
+            },
+            it: {
+                nav_about: "Chi Siamo", nav_services: "Servizi", nav_portfolio: "Portfolio", nav_process: "Processo", nav_faq: "FAQ", nav_contact: "Preventivo", 
+                hero_tag: "Agenzia Strategica Creativa", hero_title: "Il tuo marchio al livello successivo.", hero_desc: "Elevare i marchi a standard globali attraverso un'estetica raffinata e una strategia ad alte prestazioni.", 
+                btn_portfolio: "Vedi Lavori", btn_chat: "Parla con Vivi",
+                about_subtitle: "Chi Siamo", about_title: "Creiamo <span class='italic text-zinc-500'>esperienze</span> indimenticabili.", about_desc: "VisualLina è uno studio creativo globale focalizzato sull'elevazione dei marchi attraverso il design strategico e l'innovazione digitale. Il nostro obiettivo è connettere l'essenza della tua attività con risultati reali, combinando un'estetica premium con alte prestazioni.", about_stat1: "Paesi Serviti", about_stat2: "Progetti Consegnati", about_video_tag: "▶ Premi play per conoscerci",
+                services_title: "Le Nostre Soluzioni", services_sub: "Tutto ciò di cui la tua azienda ha bisogno",
+                cat_brand: "Branding", cat_web: "Web Design", cat_social: "Social Media", cat_ads: "Traffico a Pagamento",
+                serv_1_desc: "Creazione di loghi e identità visiva completa.", serv_2_desc: "Contenuti strategici e gestione dei social media.", serv_3_desc: "Siti web moderni e veloci focalizzati sulla conversione.", serv_4_desc: "Annunci Meta e Google per attirare lead qualificati.",
+                portfolio_title: "Casi di Successo", portfolio_desc: "Una selezione dei nostri lavori preferiti con risultati reali.",
+                process_title: "Come creiamo la magia?", process_desc: "Il nostro processo assicura che ogni pixel abbia uno scopo commerciale.",
+                process_1_t: "Scoperta", process_1_d: "Comprendiamo la tua attività tramite un briefing dettagliato.", process_2_t: "Strategia", process_2_d: "Creiamo una mappa visiva focalizzata sui risultati.", process_3_t: "Esecuzione", process_3_d: "I nostri designer danno vita al marchio.",
+                testimonial: "\"VisualLina ha cambiato completamente la nostra immagine. Abbiamo raddoppiato le vendite.\"",
+                faq_title: "Domande Frequenti", faq_sub: "Risposte rapide per te",
+                faq_1_q: "Servite qualsiasi tipo di attività?", faq_1_a: "Sì! Dai piccoli imprenditori alle grandi aziende.",
+                faq_2_q: "Come so di quale servizio ho bisogno?", faq_2_a: "Ti aiutiamo noi! Dopo un'analisi ti proponiamo la soluzione migliore.",
+                faq_3_q: "Posso assumere più servizi insieme?", faq_3_a: "Sì! Combinare i servizi porta risultati ancora migliori.",
+                footer_title: "CREIAMO INSIEME?", footer_subtitle: "Trasforma la tua visione in realtà. Contattaci e iniziamo a costruire il prossimo grande passo per il tuo marchio.", footer_btn: "Inizia Progetto su WhatsApp",
+                verse_text: "\"Qualunque cosa facciate, fatela di buon animo, come per il Signore e non per gli uomini...\"", verse_ref: "Colossesi 3:23-24",
+                bot_name: "Vivi - Assistente", bot_status: "Online ora", bot_initial: "Ciao! Sono Vivi. Come posso aiutarti oggi?", bot_placeholder: "Scrivi qui...", bot_send: "Invia", bot_typing: "Sta scrivendo...", bot_fallback: "Uhm, non ho capito. Chiedi sui servizi o sui prezzi!",
+                work_desc: "Un approccio minimalista focalizzato sulla conversione e sull'esperienza utente premium.", modal_close: "Chiudi",
+                whatsapp_msg: "Ciao. Come stai? Vengo dal sito web dell'Agenzia Visuallina e sono interessato ai vostri servizi. Potresti darmi maggiori informazioni, per favore?",
+                bot_opt_services: "I Nostri Servizi", bot_opt_prices: "Prezzi e Preventivi", bot_opt_contact: "Parla con un Umano", bot_help: "Ciao! Come posso aiutarti? Scegli un'opzione qui sotto:",
+                bot_ans_services: "Offriamo soluzioni complete: Branding, Web Design, Social Media e Annunci a Pagamento.",
+                bot_ans_contact: "Per parlare con il nostro team, clicca sul pulsante verde di WhatsApp fluttuante sullo schermo!"
+            },
+            jp: {
+                nav_about: "会社概要", nav_services: "サービス", nav_portfolio: "ポートフォリオ", nav_process: "プロセス", nav_faq: "よくある質問", nav_contact: "お見積り", 
+                hero_tag: "クリエイティブ戦略エージェンシー", hero_title: "次のレベルへ、あなたのブランドを。", hero_desc: "洗練された美学と高い戦略性により、ブランドをグローバルスタンダードへと引き上げます。", 
+                btn_portfolio: "作品を見る", btn_chat: "Viviと話す",
+                about_subtitle: "私たちについて", about_title: "忘れられない<span class='italic text-zinc-500'>体験</span>を創造します。", about_desc: "VisualLinaは、戦略的デザインとデジタルイノベーションを通じてブランドを向上させることに焦点を当てたグローバルなクリエイティブスタジオです。プレミアムな美学と高いパフォーマンスを組み合わせ、ビジネスの本質を現実の結果に結びつけます。", about_stat1: "対応国", about_stat2: "提供プロジェクト", about_video_tag: "▶ 再生して私たちを知る",
+                services_title: "私たちのソリューション", services_sub: "ビジネスに必要なすべて",
+                cat_brand: "ブランディング", cat_web: "ウェブデザイン", cat_social: "SNS", cat_ads: "有料広告",
+                serv_1_desc: "ロゴ作成と完全なビジュアルアイデンティティの構築。", serv_2_desc: "戦略的なコンテンツとSNS運用。", serv_3_desc: "コンバージョンに焦点を当てたモダンなウェブサイト。", serv_4_desc: "MetaとGoogleの広告でリードを獲得。",
+                portfolio_title: "成功事例", portfolio_desc: "実際の結果を生み出した私たちのお気に入りの作品。",
+                process_title: "魔法はどのように作られる？", process_desc: "すべてのピクセルに商業的な目的を持たせています。",
+                process_1_t: "発見", process_1_d: "詳細なブリーフィングでビジネスを理解します。", process_2_t: "戦略", process_2_d: "結果に焦点を当てたビジュアルマップを作成します。", process_3_t: "実行", process_3_d: "デザイナーがブランドに命を吹き込みます。",
+                testimonial: "\"VisualLinaは市場での私たちのイメージを完全に変えました。売上は2倍になりました。\"",
+                faq_title: "よくある質問", faq_sub: "クイックアンサー",
+                faq_1_q: "どんな業種でも対応できますか？", faq_1_a: "はい！小規模から大企業まで対応しています。",
+                faq_2_q: "どのサービスが必要かどうやってわかりますか？", faq_2_a: "私たちがサポートします！分析後に最適な解決策をご提案します。",
+                faq_3_q: "複数のサービスを同時に契約できますか？", faq_3_a: "はい！サービスを組み合わせることでさらに良い結果が得られます。",
+                footer_title: "一緒に創りましょうか？", footer_subtitle: "あなたのビジョンを現実に変えましょう。お問い合わせいただき、ブランドの次なる大きな一歩を築き始めましょう。", footer_btn: "WhatsAppでプロジェクトを開始",
+                verse_text: "\"何をするにも、人に対してではなく、主に対してするように、心からしなさい...\"", verse_ref: "コロサイ人への手紙 3:23-24",
+                bot_name: "Vivi - アシスタント", bot_status: "オンライン", bot_initial: "こんにちは！Viviです。今日はどのようにお手伝いできますか？", bot_placeholder: "ここに入力...", bot_send: "送信", bot_typing: "入力中...", bot_fallback: "すみません、よくわかりませんでした。サービスや価格について質問してください！",
+                work_desc: "コンバージョンとプレミアムなユーザー体験に焦点を当てたアプローチ。", modal_close: "閉じる",
+                whatsapp_msg: "こんにちは。お元気ですか？Visuallina Agencyのウェブサイトを見て、サービスに興味を持ちました。もう少し詳しい情報を教えていただけますか？",
+                bot_opt_services: "サービスについて", bot_opt_prices: "価格とお見積もり", bot_opt_contact: "担当者と話す", bot_help: "こんにちは！どのようにお手伝いできますか？以下のオプションからお選びください：",
+                bot_ans_services: "ブランディング、ウェブデザイン、SNS運用、有料広告などの完全なソリューションを提供しています。",
+                bot_ans_contact: "チームと話すには、画面に浮いている緑色のWhatsAppボタンをクリックしてください！"
+            },
+            ch: {
+                nav_about: "关于我们", nav_services: "服务", nav_portfolio: "作品集", nav_process: "流程", nav_faq: "常见问题", nav_contact: "咨询", 
+                hero_tag: "创意策略机构", hero_title: "让您的品牌迈向新高度。", hero_desc: "通过精致的美学和高效的策略，将品牌提升至全球标准。", 
+                btn_portfolio: "查看作品", btn_chat: "与 Vivi 交谈",
+                about_subtitle: "我们是谁", about_title: "我们创造难忘的<span class='italic text-zinc-500'>体验</span>。", about_desc: "VisualLina 是一家全球创意工作室，专注于通过战略设计和数字创新提升品牌。我们的目标是将您业务的精髓与实际成果联系起来，将优质美学与高性能相结合。", about_stat1: "服务国家", about_stat2: "交付项目", about_video_tag: "▶ 点击播放了解我们",
+                services_title: "我们的解决方案", services_sub: "您业务所需的一切",
+                cat_brand: "品牌设计", cat_web: "网页设计", cat_social: "社交媒体", cat_ads: "付费广告",
+                serv_1_desc: "创建徽标和完整的视觉形象。", serv_2_desc: "战略内容和社交媒体管理。", serv_3_desc: "专注于转化的现代网站。", serv_4_desc: "Meta 和 Google 广告以吸引潜在客户。",
+                portfolio_title: "成功案例", portfolio_desc: "产生实际结果的精选作品。",
+                process_title: "我们如何创造奇迹？", process_desc: "我们的流程确保每个像素都有其商业目的。",
+                process_1_t: "发现", process_1_d: "通过详细的简报了解您的业务。", process_2_t: "战略", process_2_d: "创建专注于结果的视觉地图。", process_3_t: "执行", process_3_d: "我们的设计师为品牌注入生命。",
+                testimonial: "\"VisualLina 彻底改变了我们的形象。我们的收入翻了一番。\"",
+                faq_title: "常见问题", faq_sub: "快速解答",
+                faq_1_q: "你们服务于任何类型的企业吗？", faq_1_a: "是的！从小微企业到大型公司。",
+                faq_2_q: "我怎么知道我需要什么服务？", faq_2_a: "我们来帮您！分析后我们会提出最佳方案。",
+                faq_3_q: "我可以同时雇用多项服务吗？", faq_3_a: "是的！结合服务会带来更好的结果。",
+                footer_title: "让我们一起创造吗？", footer_subtitle: "将您的愿景变为现实。请与我们联系，让我们开始为您的品牌构建下一个重要阶段。", footer_btn: "在WhatsApp上开始项目",
+                verse_text: "\"无论做什么，都要从心里做，像是给主做的，不是给人做的...\"", verse_ref: "歌罗西书 3:23-24",
+                bot_name: "Vivi - 助手", bot_status: "在线", bot_initial: "你好！我是 Vivi。今天我能怎么帮助你？", bot_placeholder: "在这里输入...", bot_send: "发送", bot_typing: "正在输入...", bot_fallback: "嗯，我没听懂。请询问关于服务或价格的信息！",
+                work_desc: "专注于转化和优质用户体验的极简主义方法。", modal_close: "关闭",
+                whatsapp_msg: "你好。你好吗？我来自 Visuallina 机构网站，对你们的服务很感兴趣。能请您给我更多信息吗？",
+                bot_opt_services: "我们的服务", bot_opt_prices: "价格与报价", bot_opt_contact: "人工服务", bot_help: "你好！我能怎么帮助你？请选择以下选项：",
+                bot_ans_services: "我们提供完整的解决方案：品牌设计、网页设计、社交媒体和付费广告。",
+                bot_ans_contact: "要与我们的团队交谈，请点击屏幕上悬浮的绿色WhatsApp按钮！"
+            },
+            ru: {
+                nav_about: "О нас", nav_services: "Услуги", nav_portfolio: "Портфолио", nav_process: "Процесс", nav_faq: "Частые вопросы", nav_contact: "Запрос", 
+                hero_tag: "Креативное Стратегическое Агентство", hero_title: "Ваш бренд на новом уровне.", hero_desc: "Вывод брендов на мировой уровень через изысканную эстетику и высокоэффективную стратегию.", 
+                btn_portfolio: "Проекты", btn_chat: "Поговорить с Vivi",
+                about_subtitle: "Кто Мы", about_title: "Мы создаем незабываемые <span class='italic text-zinc-500'>впечатления</span>.", about_desc: "VisualLina — это глобальная креативная студия, специализирующаяся на продвижении брендов через стратегический дизайн и цифровые инновации. Наша цель — соединить суть вашего бизнеса с реальными результатами, сочетая премиальную эстетику с высокой производительностью.", about_stat1: "Обслуженные Страны", about_stat2: "Сданные Проекты", about_video_tag: "▶ Нажмите play, чтобы узнать нас",
+                services_title: "Наши Решения", services_sub: "Всё, что нужно вашему бизнесу",
+                cat_brand: "Брендинг", cat_web: "Веб-дизайн", cat_social: "Соцсети", cat_ads: "Платная реклама",
+                serv_1_desc: "Создание логотипов и полного визуального стиля.", serv_2_desc: "Стратегический контент и ведение соцсетей.", serv_3_desc: "Современные сайты с фокусом на конверсию.", serv_4_desc: "Реклама в Meta и Google для привлечения лидов.",
+                portfolio_title: "Успешные Кейсы", portfolio_desc: "Подборка наших работ с реальными результатами.",
+                process_title: "Как мы творим магию?", process_desc: "Наш процесс гарантирует, что каждый пиксель имеет коммерческую цель.",
+                process_1_t: "Открытие", process_1_d: "Мы изучаем ваш бизнес через бриф.", process_2_t: "Стратегия", process_2_d: "Создаем визуальную карту с фокусом на результат.", process_3_t: "Исполнение", process_3_d: "Наши дизайнеры воплощают бренд в жизнь.",
+                testimonial: "\"VisualLina полностью изменила наш имидж. Мы удвоили выручку.\"",
+                faq_title: "Часто Задаваемые Вопросы", faq_sub: "Быстрые ответы для вас",
+                faq_1_q: "Вы работаете с любым бизнесом?", faq_1_a: "Да! От малых предпринимателей до крупных компаний.",
+                faq_2_q: "Как узнать, какая услуга мне нужна?", faq_2_a: "Мы поможем! После анализа предложим лучшее решение.",
+                faq_3_q: "Можно ли заказать несколько услуг вместе?", faq_3_a: "Да! Комбинация услуг дает еще лучшие результаты.",
+                footer_title: "ДАВАЙТЕ СОЗДАВАТЬ?", footer_subtitle: "Превратите свое видение в реальность. Свяжитесь с нами и давайте начнем строить следующий большой шаг для вашего бренда.", footer_btn: "Начать Проект в WhatsApp",
+                verse_text: "\"И всё, что делаете, делайте от души, как для Господа, а не для человеков...\"", verse_ref: "Колоссянам 3:23-24",
+                bot_name: "Vivi - Ассистент", bot_status: "В сети", bot_initial: "Привет! Я Vivi. Чем могу помочь сегодня?", bot_placeholder: "Введите здесь...", bot_send: "Отправить", bot_typing: "Печатает...", bot_fallback: "Хм, я не поняла. Спросите об услугах или ценах!",
+                work_desc: "Минималистичный подход, ориентированный на конверсию.", modal_close: "Закрыть",
+                whatsapp_msg: "Здравствуйте. Как дела? Я перешел с сайта агентства Visuallina и заинтересован в ваших услугах. Не могли бы вы предоставить мне больше информации, пожалуйста?",
+                bot_opt_services: "Наши Услуги", bot_opt_prices: "Цены и Цитаты", bot_opt_contact: "Поговорить с человеком", bot_help: "Здравствуйте! Как я могу помочь? Выберите один из вариантов:",
+                bot_ans_services: "Мы предлагаем комплексные решения: Брендинг, Веб-дизайн, Социальные сети и Платная реклама.",
+                bot_ans_contact: "Чтобы поговорить с нашей командой, нажмите на зеленую кнопку WhatsApp на экране!"
+            },
+            ar: {
+                nav_about: "حول", nav_services: "الخدمات", nav_portfolio: "الأعمال", nav_process: "العملية", nav_faq: "الأسئلة", nav_contact: "طلب تسعير", 
+                hero_tag: "وكالة استراتيجية إبداعية", hero_title: "علامتك التجارية إلى المستوى التالي.", hero_desc: "الارتقاء بالعلامات التجارية إلى المعايير العالمية من خلال جماليات راقية واستراتيجية.", 
+                btn_portfolio: "عرض الأعمال", btn_chat: "تحدث مع Vivi",
+                about_subtitle: "من نحن", about_title: "نحن نصنع <span class='italic text-zinc-500'>تجارب</span> لا تُنسى.", about_desc: "فيجوال لينا هو استوديو إبداعي عالمي يركز على الارتقاء بالعلامات التجارية من خلال التصميم الاستراتيجي والابتكار الرقمي. هدفنا هو ربط جوهر عملك بنتائج حقيقية، من خلال الجمع بين الجماليات المتميزة والأداء العالي.", about_stat1: "الدول المخدومة", about_stat2: "المشاريع المنجزة", about_video_tag: "▶ اضغط للتشغيل وتعرف علينا",
+                services_title: "حلولنا", services_sub: "كل ما يحتاجه عملك",
+                cat_brand: "الهوية البصرية", cat_web: "تصميم المواقع", cat_social: "التواصل الاجتماعي", cat_ads: "إعلانات مدفوعة",
+                serv_1_desc: "إنشاء شعارات وهوية بصرية كاملة.", serv_2_desc: "محتوى استراتيجي وإدارة وسائل التواصل.", serv_3_desc: "مواقع حديثة وسريعة تركز على التحويل.", serv_4_desc: "إعلانات ميتا وجوجل لجذب العملاء.",
+                portfolio_title: "حالات النجاح", portfolio_desc: "مجموعة من أعمالنا المفضلة ذات النتائج الحقيقية.",
+                process_title: "كيف نصنع السحر؟", process_desc: "تضمن عمليتنا أن كل بكسل له غرض تجاري.",
+                process_1_t: "الاكتشاف", process_1_d: "نفهم عملك من خلال ملخص مفصل.", process_2_t: "الاستراتيجية", process_2_d: "ننشئ خريطة بصرية تركز على النتائج.", process_3_t: "التنفيذ", process_3_d: "مصممونا يبعثون الحياة في العلامة التجارية.",
+                testimonial: "\"غيرت VisualLina صورتنا تمامًا. لقد ضاعفنا إيراداتنا.\"",
+                faq_title: "الأسئلة الشائعة", faq_sub: "إجابات سريعة لك",
+                faq_1_q: "هل تخدمون أي نوع من الأعمال؟", faq_1_a: "نعم! من رواد الأعمال الصغار إلى الشركات الكبيرة.",
+                faq_2_q: "كيف أعرف الخدمة التي أحتاجها؟", faq_2_a: "نحن نساعدك في ذلك! نقترح أفضل الحلول بعد التحليل.",
+                faq_3_q: "هل يمكنني طلب أكثر من خدمة معًا؟", faq_3_a: "نعم! الجمع بين الخدمات يحقق نتائج أفضل بكثير.",
+                footer_title: "لِنبدع معاً؟", footer_subtitle: "حوّل رؤيتك إلى حقيقة. تواصل معنا ودعنا نبدأ في بناء الخطوة الكبيرة التالية لعلامتك التجارية.", footer_btn: "ابدأ المشروع على الواتساب",
+                verse_text: "\"وكل ما تفعلونه، فافعلوه من القلب، كما للرب ليس للناس...\"", verse_ref: "كولوسي 3: 23-24",
+                bot_name: "Vivi - مساعدة", bot_status: "متصل الآن", bot_initial: "مرحباً! أنا Vivi. كيف يمكنني مساعدتك اليوم؟", bot_placeholder: "اكتب هنا...", bot_send: "إرسال", bot_typing: "يكتب...", bot_fallback: "عذراً، لم أفهم. يمكنك السؤال عن الخدمات أو الأسعار!",
+                work_desc: "نهج بسيط يركز على التحويل وتجربة المستخدم.", modal_close: "إغلاق",
+                whatsapp_msg: "مرحباً. كيف حالك؟ لقد جئت من موقع وكالة Visuallina وأنا مهتم بخدماتكم. هل يمكنك إعطائي المزيد من المعلومات، من فضلك؟",
+                bot_opt_services: "خدماتنا", bot_opt_prices: "الأسعار وعروض الأسعار", bot_opt_contact: "تحدث مع إنسان", bot_help: "مرحباً! كيف يمكنني المساعدة؟ اختر أحد الخيارات أدناه:",
+                bot_ans_services: "نحن نقدم حلولاً كاملة: العلامات التجارية، تصميم المواقع، وسائل التواصل الاجتماعي، والإعلانات المدفوعة.",
+                bot_ans_contact: "للتحدث مع فريقنا، يرجى النقر على زر الواتساب الأخضر العائم على الشاشة!"
+            }
+        };
+
+        const languages = [
+            { code: 'pt', name: 'Português' }, { code: 'en', name: 'English' }, { code: 'es', name: 'Español' },
+            { code: 'fr', name: 'Français' }, { code: 'de', name: 'Deutsch' }, { code: 'it', name: 'Italiano' },
+            { code: 'jp', name: '日本語' }, { code: 'ch', name: '中文' }, { code: 'ru', name: 'Русский' },
+            { code: 'ar', name: 'العربية' }
+        ];
+
+        // ==========================================
+        // 2. DADOS DO PORTEFÓLIO E CARROSSEL
+        // ==========================================
+        const portfolioData = [
+            { id: 1, title: "Lumina Skin", category: "cat_brand", img: "https://images.unsplash.com/photo-1620987278429-ca17826dbb8c?q=80&w=800&auto=format&fit=crop" },
+            { id: 2, title: "Aether Watch", category: "cat_web", img: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=800&auto=format&fit=crop" },
+            { id: 3, title: "Nox Spirit", category: "cat_brand", img: "https://images.unsplash.com/photo-1559128010-7c1ad6e1b6a5?q=80&w=800&auto=format&fit=crop" },
+            { id: 4, title: "Velo Tech", category: "cat_web", img: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=800&auto=format&fit=crop" },
+            { id: 5, title: "Oasis Resort", category: "cat_social", img: "https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=800&auto=format&fit=crop" },
+            { id: 6, title: "Neon Flow", category: "cat_social", img: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=800&auto=format&fit=crop" }
+        ];
+
+        function scrollCarousel(direction) {
+            const container = document.getElementById('portfolioCarousel');
+            const scrollAmount = window.innerWidth > 768 ? 400 : window.innerWidth * 0.85; 
+            container.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // 3. BASE DE CONHECIMENTO CHAT (Vivi Multilingue)
+        // ==========================================
+        const viviKnowledge = [
+            { 
+                keys: ["oi", "olá", "ola", "ajuda", "hello", "hi", "help", "hola", "salut", "hallo", "ciao", "مرحبا", "مساعدة", "你好", "帮助", "привет", "помощь", "me ajude", "socorro", "bom dia", "boa tarde", "boa noite"],
+                res: { pt: "ACTION_OPTIONS", en: "ACTION_OPTIONS", es: "ACTION_OPTIONS", fr: "ACTION_OPTIONS", de: "ACTION_OPTIONS", it: "ACTION_OPTIONS", jp: "ACTION_OPTIONS", ch: "ACTION_OPTIONS", ru: "ACTION_OPTIONS", ar: "ACTION_OPTIONS" }
+            },
+            {
+                keys: ["serviço", "serviços", "services", "servicios", "خدمات", "услуги", "dienstleistungen", "servizi", "サービス", "服务", "conhecer os serviços", "our services", "nuestros servicios", "nos services"],
+                res: { pt: "ACTION_SERVICES", en: "ACTION_SERVICES", es: "ACTION_SERVICES", fr: "ACTION_SERVICES", de: "ACTION_SERVICES", it: "ACTION_SERVICES", jp: "ACTION_SERVICES", ch: "ACTION_SERVICES", ru: "ACTION_SERVICES", ar: "ACTION_SERVICES" }
+            },
+            {
+                keys: ["humano", "contato", "falar", "atendente", "contact", "human", "falar com humano", "talk to a human", "hablar con un humano", "parler à un humain", "mit einem menschen sprechen", "parla con un umano", "担当者と話す", "人工服务", "поговорить с человеком", "تحدث مع إنسان"],
+                res: { pt: "ACTION_CONTACT", en: "ACTION_CONTACT", es: "ACTION_CONTACT", fr: "ACTION_CONTACT", de: "ACTION_CONTACT", it: "ACTION_CONTACT", jp: "ACTION_CONTACT", ch: "ACTION_CONTACT", ru: "ACTION_CONTACT", ar: "ACTION_CONTACT" }
+            },
+            { 
+                keys: ["atendem", "negócio", "empresa", "nicho", "business", "company", "type", "negocio", "entreprise", "unternehmen", "azienda", "ビジネス", "公司", "бизнес", "شركة"], 
+                res: { 
+                    pt: "Sim! Atendemos desde pequenos empreendedores até empresas maiores.", 
+                    en: "Yes! We serve everyone from small businesses to larger enterprises.",
+                    es: "¡Sí! Atendemos desde pequeños emprendedores hasta grandes empresas.",
+                    fr: "Oui ! Nous servons des petits entrepreneurs aux grandes entreprises.",
+                    de: "Ja! Wir bedienen alle, von Kleinunternehmern bis hin zu Großunternehmen.",
+                    it: "Sì! Serviamo tutti, dai piccoli imprenditori alle grandi aziende.",
+                    jp: "はい！小規模ビジネスから大企業まで対応しています。",
+                    ch: "是的！我们为从小微企业到大型企业的每个人提供服务。",
+                    ru: "Да! Мы обслуживаем всех, от малого бизнеса до крупных предприятий.",
+                    ar: "نعم! نحن نخدم الجميع من الشركات الصغيرة إلى الشركات الكبرى."
+                } 
+            },
+            { 
+                keys: ["tráfego", "anúncio", "ads", "pago", "google", "meta", "publicité", "werbung", "annunci", "広告", "广告", "реклама", "إعلانات"], 
+                res: { 
+                    pt: "Trabalhamos com anúncios pagos para ajudar a sua empresa a alcançar mais pessoas.",
+                    en: "We work with paid ads to help your company reach more people.",
+                    es: "Trabajamos con anuncios pagados para ayudar a su empresa a alcanzar a más personas.",
+                    fr: "Nous travaillons avec des annonces payantes pour aider votre entreprise.",
+                    de: "Wir arbeiten mit bezahlten Anzeigen, damit Ihr Unternehmen mehr Menschen erreicht.",
+                    it: "Lavoriamo con annunci a pagamento per aiutare la tua azienda a raggiungere più persone.",
+                    jp: "企業がより多くの人々にリーチできるよう、有料広告をサポートしています。",
+                    ch: "我们通过付费广告帮助您的公司接触更多人群。",
+                    ru: "Мы работаем с платной рекламой, чтобы помочь вашей компании привлечь больше людей.",
+                    ar: "نحن نعمل مع الإعلانات المدفوعة لمساعدة شركتك على الوصول إلى المزيد من الأشخاص."
+                } 
+            },
+            { 
+                keys: ["orçamento", "valor", "preço", "quanto", "custo", "price", "cost", "budget", "precio", "prix", "preis", "prezzo", "価格", "价格", "цена", "سعر", "preços e orçamentos", "prices & quotes", "precios y presupuestos", "prix et devis", "preise & angebote", "prezzi e preventivi", "価格とお見積もり", "价格与报价", "цены и цитаты", "الأسعار وعروض الأسعار"], 
+                res: { 
+                    pt: "Fazemos orçamentos sem compromisso! Basta dizer-nos a sua necessidade.",
+                    en: "We provide free quotes! Just tell us your needs.",
+                    es: "¡Hacemos presupuestos sin compromiso! Solo dinos tus necesidades.",
+                    fr: "Nous fournissons des devis gratuits ! Dites-nous vos besoins.",
+                    de: "Wir erstellen kostenlose und unverbindliche Angebote! Nennen Sie uns einfach Ihren Bedarf.",
+                    it: "Facciamo preventivi senza impegno! Dicci solo di cosa hai bisogno.",
+                    jp: "無料でお見積りいたします！ニーズをお聞かせください。",
+                    ch: "我们提供免费报价！只需告诉我们您的需求。",
+                    ru: "Мы делаем бесплатные расчеты! Просто расскажите нам о ваших потребностях.",
+                    ar: "نحن نقدم عروض أسعار مجانية! فقط أخبرنا باحتياجاتك."
+                } 
+            }
+        ];
+
+        // ==========================================
+        // 4. LÓGICA DE FUNCIONAMENTO (Init)
+        // ==========================================
+        let currentLang = 'pt';
+
+        function init() {
+            renderLangs();
+            renderPortfolio();
+            updateTranslations();
+            renderInitialChatOptions();
+            
+            // Observer de Animação de Scroll
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.section-fade').forEach(el => observer.observe(el));
+        }
+
+        function toggleLangMenu(event) {
+            event.stopPropagation(); 
+            document.getElementById('langOptions').classList.toggle('show');
+        }
+
+        window.addEventListener('click', () => {
+            const langList = document.getElementById('langOptions');
+            if (langList && langList.classList.contains('show')) {
+                langList.classList.remove('show');
+            }
+        });
+
+        function renderLangs() {
+            const container = document.getElementById('langOptions');
+            container.innerHTML = languages.map(l => `
+                <button onclick="setLang('${l.code}')" class="w-full text-left px-4 py-2 text-[10px] font-bold hover:bg-white/10 rounded-lg transition-colors uppercase">
+                    ${l.name}
+                </button>
+            `).join('');
+        }
+
+        function setLang(code) {
+            currentLang = code;
+            document.getElementById('currentLang').innerText = code.toUpperCase();
+            updateTranslations();
+            renderPortfolio(); 
+            renderInitialChatOptions(); // Refaz os botões do chat para a nova língua
+            
+            if(code === 'ar') document.body.setAttribute('dir', 'rtl');
+            else document.body.setAttribute('dir', 'ltr');
+
+            document.getElementById('langOptions').classList.remove('show');
+        }
+
+        function getLangData(key) {
+            if (i18n[currentLang] && i18n[currentLang][key]) return i18n[currentLang][key];
+            if (i18n['en'] && i18n['en'][key]) return i18n['en'][key];
+            return i18n['pt'][key] || "";
+        }
+
+        function updateTranslations() {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                let translatedText = getLangData(key);
+                if (translatedText) {
+                    if (key === 'hero_title') {
+                        el.innerHTML = translatedText.replace(/(next level|próximo nível|siguiente nivel|niveau supérieur|nächsten Level|livello successivo|次のレベル|新高度|новом уровне|المستوى التالي)/i, '<span class="italic text-purple-500 underline decoration-zinc-800">$1</span>');
+                    } else if (key === 'about_title') {
+                        el.innerHTML = translatedText;
+                    } else {
+                        el.innerText = translatedText;
+                    }
+                }
+            });
+
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                let translatedText = getLangData(key);
+                if (translatedText) el.placeholder = translatedText;
+            });
+        }
+
+        function renderPortfolio() {
+            const carousel = document.getElementById('portfolioCarousel');
+            carousel.innerHTML = portfolioData.map(item => `
+                <div onclick="openModal(${item.id})" class="portfolio-card relative glass-card p-4 rounded-[2.5rem] cursor-pointer group snap-center w-[85vw] md:w-[400px] flex-none bg-zinc-900/50">
+                    <div class="overflow-hidden rounded-[2rem] aspect-[4/5]">
+                        <img src="${item.img}" class="w-full h-full object-cover transition-transform duration-700">
+                    </div>
+                    <div class="mt-6 flex justify-between items-center px-4 mb-2">
+                        <div>
+                            <h4 class="text-xl font-bold">${item.title}</h4>
+                            <p class="text-zinc-500 text-[10px] font-bold uppercase tracking-widest mt-1">${getLangData(item.category) || item.category}</p>
+                        </div>
+                        <div class="w-10 h-10 bg-white/5 border border-white/10 rounded-full flex items-center justify-center group-hover:bg-purple-600 group-hover:border-purple-600 transition-all">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openModal(id) {
+            const item = portfolioData.find(p => p.id === id);
+            document.getElementById('modalImg').src = item.img;
+            document.getElementById('modalTitle').innerText = item.title;
+            document.getElementById('modalCategory').innerText = getLangData(item.category);
+            document.getElementById('modalDesc').innerText = getLangData('work_desc');
+            document.getElementById('portfolioModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('portfolioModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function openWhatsApp() {
+            const phone = "5500000000000"; 
+            const message = getLangData('whatsapp_msg');
+            const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+        }
+
+        // --- Funções do Chat (Vivi) com Opções ---
+        function toggleChat() {
+            const chat = document.getElementById('chatWindow');
+            chat.style.display = chat.style.display === 'flex' ? 'none' : 'flex';
+            if (chat.style.display === 'flex') {
+                document.getElementById('chatInput').focus();
+            }
+        }
+
+        // Configura a mensagem inicial com botões
+        function renderInitialChatOptions() {
+            const container = document.getElementById('chatMessages');
+            container.innerHTML = ""; // Limpa para evitar duplicados caso mude idioma
+
+            const text = getLangData('bot_initial');
+            const opt1 = getLangData('bot_opt_services');
+            const opt2 = getLangData('bot_opt_prices');
+            const opt3 = getLangData('bot_opt_contact');
+
+            const div = document.createElement('div');
+            div.className = `msg msg-vivi w-full max-w-[85%]`;
+            div.innerHTML = `
+                <p class="mb-3">${text}</p>
+                <div class="flex flex-col gap-2">
+                    <button onclick="window.sendOption(this.innerText)" class="chat-option-btn text-left text-[11px] leading-tight">${opt1}</button>
+                    <button onclick="window.sendOption(this.innerText)" class="chat-option-btn text-left text-[11px] leading-tight">${opt2}</button>
+                    <button onclick="window.sendOption(this.innerText)" class="chat-option-btn text-left text-[11px] leading-tight">${opt3}</button>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+
+        // Função para apresentar opções no meio da conversa
+        function renderOptionsMsg() {
+            const container = document.getElementById('chatMessages');
+            const text = getLangData('bot_help');
+            const opt1 = getLangData('bot_opt_services');
+            const opt2 = getLangData('bot_opt_prices');
+            const opt3 = getLangData('bot_opt_contact');
+
+            const div = document.createElement('div');
+            div.className = `msg msg-vivi w-full max-w-[85%]`;
+            div.innerHTML = `
+                <p class="mb-3">${text}</p>
+                <div class="flex flex-col gap-2">
+                    <button onclick="window.sendOption(this.innerText)" class="chat-option-btn text-left text-[11px] leading-tight">${opt1}</button>
+                    <button onclick="window.sendOption(this.innerText)" class="chat-option-btn text-left text-[11px] leading-tight">${opt2}</button>
+                    <button onclick="window.sendOption(this.innerText)" class="chat-option-btn text-left text-[11px] leading-tight">${opt3}</button>
+                </div>
+            `;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Ativação quando o utilizador clica numa opção
+        window.sendOption = function(text) {
+            const input = document.getElementById('chatInput');
+            input.value = text;
+            sendMessage();
+        };
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim().toLowerCase();
+            if (!text) return;
+
+            addMsg(input.value, 'user');
+            input.value = '';
+
+            const typingText = getLangData('bot_typing');
+            const typingId = 'typing-' + Date.now();
+            setTimeout(() => {
+                const container = document.getElementById('chatMessages');
+                const div = document.createElement('div');
+                div.id = typingId;
+                div.className = `msg msg-vivi text-xs opacity-50`;
+                div.innerText = typingText;
+                container.appendChild(div);
+                container.scrollTop = container.scrollHeight;
+            }, 200);
+
+            setTimeout(() => {
+                document.getElementById(typingId)?.remove();
+
+                let response = getLangData('bot_fallback');
+                
+                for(let item of viviKnowledge) {
+                    if(item.keys.some(k => text.includes(k))) {
+                        let botRes = item.res[currentLang] || item.res['en'] || item.res['pt'];
+
+                        if (botRes === "ACTION_OPTIONS") {
+                            renderOptionsMsg();
+                            return;
+                        } else if (botRes === "ACTION_SERVICES") {
+                            response = getLangData('bot_ans_services');
+                        } else if (botRes === "ACTION_CONTACT") {
+                            response = getLangData('bot_ans_contact');
+                        } else {
+                            response = botRes;
+                        }
+                        break;
+                    }
+                }
+                addMsg(response, 'vivi');
+            }, 1000);
+        }
+
+        function addMsg(txt, side) {
+            const container = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.className = `msg msg-${side}`;
+            div.innerText = txt;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        document.getElementById('chatInput').addEventListener('keypress', (e) => { 
+            if(e.key === 'Enter') sendMessage(); 
+        });
+
+        window.onload = init;
+    </script>
+</body>
+</html>
